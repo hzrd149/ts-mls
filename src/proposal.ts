@@ -256,6 +256,8 @@ export const proposalEncoder: Encoder<Proposal> = (p) => {
     if (isSelfRemoveProposal(p)) return proposalSelfRemoveEncoder(p)
     if (p.proposalType === appDataUpdateProposalType)
       throw new UsageError("Cannot encode custom proposal with the app_data_update proposal type")
+    if (p.proposalType === selfRemoveProposalType)
+      throw new UsageError("Cannot encode custom proposal with the self_remove proposal type")
     return proposalCustomEncoder(p)
   }
 

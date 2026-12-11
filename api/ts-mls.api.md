@@ -60,13 +60,7 @@ export interface AuthenticationService {
     // (undocumented)
     batchSize: number;
     // (undocumented)
-    maxConcurrency: number;
-    // (undocumented)
-    validateCredential(credential: Credential_2, signaturePublicKey: Uint8Array): Promise<AuthenticationResult>;
-    // (undocumented)
-    validateCredentialBatch(batch: CredentialBatch[]): Promise<AuthenticationResult>;
-    // (undocumented)
-    validateSuccessorCredential(oldCredential: Credential_2, newCredential: Credential_2): Promise<AuthenticationResult>;
+    validateCredentialBatch(batches: CredentialBatchItem[][]): Promise<AuthenticationResult>;
 }
 
 // @public (undocumented)
@@ -80,8 +74,10 @@ export function branchGroup(params: {
     privateKeyPackage: PrivateKeyPackage;
     memberKeyPackages: KeyPackage[];
     newGroupId: Uint8Array;
+    extensions?: GroupContextExtension[];
     ratchetTreeExtension?: boolean;
     wireAsPublicMessage?: boolean;
+    leafNodePatch?: LeafNodePatch;
 }): Promise<CreateCommitResult>;
 
 // @public (undocumented)
@@ -160,6 +156,12 @@ export const ciphersuites: {
     readonly MLS_256_MLKEM1024_CHACHA20POLY1305_SHA512_MLDSA87: 61456;
     readonly MLS_256_XWING_AES256GCM_SHA512_MLDSA87: 61457;
     readonly MLS_256_XWING_CHACHA20POLY1305_SHA512_MLDSA87: 61458;
+    readonly MLS_256_XWING_AES128GCM_SHA256_Ed25519: 61459;
+    readonly MLS_256_XWING_CHACHA20POLY1305_SHA256_Ed25519: 61460;
+    readonly MLS_256_XWING_AES128GCM_SHA256_MLDSA44: 61461;
+    readonly MLS_256_XWING_CHACHA20POLY1305_SHA256_MLDSA44: 61462;
+    readonly MLS_256_XWING_AES256GCM_SHA256_MLDSA65: 61463;
+    readonly MLS_256_XWING_CHACHA20POLY1305_SHA256_MLDSA65: 61464;
 };
 
 // @public (undocumented)
@@ -187,7 +189,7 @@ export const clientStateEncoder: Encoder<ClientState>;
 
 // @public (undocumented)
 export class CodecError extends MlsError {
-    constructor(message: string);
+    constructor(message: string, options?: ErrorOptions);
 }
 
 // @public (undocumented)
@@ -261,7 +263,11 @@ export interface CreateCommitResult {
     // (undocumented)
     consumed: Uint8Array[];
     // (undocumented)
+    consumedOnReject: Uint8Array[];
+    // (undocumented)
     newState: ClientState;
+    // (undocumented)
+    newStateOnReject: ClientState;
     // (undocumented)
     welcome: MlsWelcomeMessage | undefined;
 }
@@ -345,9 +351,11 @@ export interface CredentialBasic {
 }
 
 // @public (undocumented)
-export interface CredentialBatch {
+export interface CredentialBatchItem {
     // (undocumented)
     credential: Credential_2;
+    // (undocumented)
+    oldCredential?: CredentialWithKey;
     // (undocumented)
     signaturePublicKey: Uint8Array;
 }
@@ -367,6 +375,14 @@ export const credentialDecoder: Decoder<Credential_2>;
 export const credentialEncoder: Encoder<Credential_2>;
 
 // @public (undocumented)
+export interface CredentialWithKey {
+    // (undocumented)
+    credential: Credential_2;
+    // (undocumented)
+    signaturePublicKey: Uint8Array;
+}
+
+// @public (undocumented)
 export interface CredentialX509 {
     // (undocumented)
     certificates: Uint8Array[];
@@ -376,7 +392,7 @@ export interface CredentialX509 {
 
 // @public (undocumented)
 export class CryptoError extends MlsError {
-    constructor(message: string);
+    constructor(message: string, options?: ErrorOptions);
 }
 
 // @public (undocumented)
@@ -387,7 +403,7 @@ export interface CryptoProvider {
 
 // @public (undocumented)
 export class CryptoVerificationError extends MlsError {
-    constructor(message: string);
+    constructor(message: string, options?: ErrorOptions);
 }
 
 // @public (undocumented)
@@ -402,6 +418,16 @@ export interface CustomExtension {
 
 // @public (undocumented)
 export function decode<T>(dec: Decoder<T>, t: Uint8Array, maxInputSize?: number): T | undefined;
+
+// @public
+export function decodeClientStateV1(params: DecodeClientStateV1Params): Promise<ClientState>;
+
+// @public (undocumented)
+export interface DecodeClientStateV1Params {
+    cipherSuite: CiphersuiteImpl;
+    encodedState: Uint8Array;
+    maxInputSize?: number;
+}
 
 // @public (undocumented)
 export type Decoder<T> = (b: Uint8Array, offset: number) => [T, number] | undefined;
@@ -479,7 +505,7 @@ export const defaultProposalTypes: {
 
 // @public (undocumented)
 export class DependencyError extends MlsError {
-    constructor(message: string);
+    constructor(message: string, options?: ErrorOptions);
 }
 
 // @public (undocumented)
@@ -689,7 +715,7 @@ export interface GenerationSecret {
     // (undocumented)
     secret: Uint8Array;
     // (undocumented)
-    unusedGenerations: Record<number, Uint8Array>;
+    unusedGenerations: Record<number, KeyAndNonce>;
 }
 
 // @public
@@ -903,7 +929,7 @@ export type IncomingMessageCallback = (incoming: {
 
 // @public (undocumented)
 export class InternalError extends MlsError {
-    constructor(message: string);
+    constructor(message: string, options?: ErrorOptions);
 }
 
 // @public (undocumented)
@@ -942,6 +968,7 @@ export function joinGroupExternal(params: {
     resync: boolean;
     tree?: RatchetTree;
     authenticatedData?: Uint8Array;
+    psks?: PskId[];
 }): Promise<{
     commit: MlsPublicMessage;
     newState: ClientState;
@@ -1000,6 +1027,12 @@ export type KdfAlgorithm = "HKDF-SHA256" | "HKDF-SHA384" | "HKDF-SHA512";
 
 // @public (undocumented)
 export type KemAlgorithm = "DHKEM-P256-HKDF-SHA256" | "DHKEM-X25519-HKDF-SHA256" | "DHKEM-X448-HKDF-SHA512" | "DHKEM-P521-HKDF-SHA512" | "DHKEM-P384-HKDF-SHA384" | "ML-KEM-512" | "ML-KEM-768" | "ML-KEM-1024" | "X-Wing";
+
+// @public (undocumented)
+export type KeyAndNonce = {
+    key: Uint8Array;
+    nonce: Uint8Array;
+};
 
 // @public (undocumented)
 export type KeyPackage = KeyPackageTBS & {
@@ -1195,7 +1228,7 @@ export interface MlsContext {
 
 // @public (undocumented)
 export class MlsError extends Error {
-    constructor(message: string);
+    constructor(message: string, options?: ErrorOptions);
 }
 
 // @public (undocumented)
@@ -1656,6 +1689,7 @@ export function reinitCreateNewGroup(params: {
     provider?: CryptoProvider;
     ratchetTreeExtension?: boolean;
     wireAsPublicMessage?: boolean;
+    leafNodePatch?: LeafNodePatch;
 }): Promise<CreateCommitResult>;
 
 // @public (undocumented)
@@ -1786,7 +1820,7 @@ export interface Signature {
 }
 
 // @public (undocumented)
-export type SignatureAlgorithm = "Ed25519" | "Ed448" | "P256" | "P384" | "P521" | "ML-DSA-87";
+export type SignatureAlgorithm = "Ed25519" | "Ed448" | "P256" | "P384" | "P521" | "ML-DSA-87" | "ML-DSA-65" | "ML-DSA-44";
 
 // @public (undocumented)
 export interface SignatureKeyPair {
@@ -1835,12 +1869,12 @@ export interface UpdatePathNode {
 
 // @public (undocumented)
 export class UsageError extends MlsError {
-    constructor(message: string);
+    constructor(message: string, options?: ErrorOptions);
 }
 
 // @public (undocumented)
 export class ValidationError extends MlsError {
-    constructor(message: string);
+    constructor(message: string, options?: ErrorOptions);
 }
 
 // @public (undocumented)

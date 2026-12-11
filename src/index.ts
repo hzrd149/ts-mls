@@ -64,6 +64,8 @@ export {
 
 export { type SignatureKeyPair, generateSignatureKeyPair } from "./signatureKeyPair.js"
 
+export { decodeClientStateV1, type DecodeClientStateV1Params } from "./clientStateMigration.js"
+
 export { type LeafNodePatch } from "./leafNodePatch.js"
 
 export {
@@ -136,7 +138,8 @@ export { type Capabilities } from "./capabilities.js"
 export {
   type AuthenticationResult,
   type AuthenticationService,
-  type CredentialBatch,
+  type CredentialWithKey,
+  type CredentialBatchItem,
   unsafeTestingAuthenticationService,
 } from "./authenticationService.js"
 
@@ -265,7 +268,7 @@ export {
   type LeafNodeUpdate,
 } from "./leafNode.js"
 
-export { type SecretTree, type SecretTreeNode, type GenerationSecret } from "./secretTree.js"
+export { type SecretTree, type SecretTreeNode, type GenerationSecret, type KeyAndNonce } from "./secretTree.js"
 
 export {
   type KeyPackage,
