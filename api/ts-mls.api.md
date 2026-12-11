@@ -783,6 +783,9 @@ export interface GroupContext {
 }
 
 // @public (undocumented)
+export const groupContextEncoder: Encoder<GroupContext>;
+
+// @public (undocumented)
 export type GroupContextExtension = ExtensionRequiredCapabilities | ExtensionExternalSenders | CustomExtension;
 
 // @public (undocumented)
@@ -997,6 +1000,7 @@ export function joinGroupFromReinit(params: {
 
 // @public (undocumented)
 export interface JoinGroupResult {
+    groupInfo: GroupInfo;
     // (undocumented)
     groupInfoExtensions: GroupInfoExtension[];
     // (undocumented)
@@ -1185,6 +1189,11 @@ export type LeafNodeSourceValue = (typeof leafNodeSources)[LeafNodeSourceName];
 export type LeafNodeUpdate = LeafNode & {
     leafNodeSource: typeof leafNodeSources.update;
 };
+
+// Warning: (ae-forgotten-export) The symbol "NodeIndex" needs to be exported by the entry point index.d.ts
+//
+// @public (undocumented)
+export function leafToNodeIndex(leafIndex: LeafIndex): NodeIndex;
 
 // @public (undocumented)
 export interface Lifetime {

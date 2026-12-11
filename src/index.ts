@@ -169,7 +169,7 @@ export {
   bytesToArrayBuffer,
 } from "./util/byteArray.js"
 
-export { type GroupContext } from "./groupContext.js"
+export { groupContextEncoder, type GroupContext } from "./groupContext.js"
 
 export { type GroupInfo, type GroupInfoTBS } from "./groupInfo.js"
 
@@ -244,7 +244,7 @@ export { nodeTypes } from "./nodeType.js"
 
 export { leafNodeSources, type LeafNodeSourceName, type LeafNodeSourceValue } from "./leafNodeSource.js"
 
-export { type LeafIndex } from "./treemath.js"
+export { type LeafIndex, leafToNodeIndex } from "./treemath.js"
 
 export {
   type Node,

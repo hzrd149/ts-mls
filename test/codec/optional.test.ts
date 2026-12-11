@@ -41,6 +41,14 @@ test("optional decoder respects the offset and reports the consumed length", () 
   expect(decoder(Uint8Array.of(255, 1, 0, 99), 1)).toStrictEqual([0, 2])
 })
 
+test("optional codec roundtrip uint8: 0", () => {
+  optionalRoundTrip(0, uint8Encoder, uint8Decoder)
+})
+
+test("optional codec roundtrip uint64: 0", () => {
+  optionalRoundTrip(0n, uint64Encoder, uint64Decoder)
+})
+
 test("optional codec roundtrip uint8: 255", () => {
   optionalRoundTrip(255, uint8Encoder, uint8Decoder)
 })
