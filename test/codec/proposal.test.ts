@@ -3,6 +3,7 @@ import { defaultProposalTypes } from "../../src/defaultProposalType.js"
 import { selfRemoveProposalType } from "../../src/selfRemove.js"
 import { decode } from "../../src/codec/tlsDecoder.js"
 import { encode } from "../../src/codec/tlsEncoder.js"
+import { UsageError } from "../../src/mlsError.js"
 import { ciphersuites } from "../../src/crypto/ciphersuite.js"
 import { protocolVersions } from "../../src/protocolVersion.js"
 import { defaultCredentialTypes } from "../../src/defaultCredentialType.js"
@@ -72,5 +73,13 @@ describe("Proposal roundtrip", () => {
     const decoded = decode(proposalDecoder, new Uint8Array([0x00, 0x0a]))
     expect(decoded).toBeDefined()
     expect(isSelfRemoveProposal(decoded!)).toBe(true)
+  })
+
+  test("rejects a custom proposal with the self_remove proposal type", () => {
+    const proposal: Proposal = {
+      proposalType: selfRemoveProposalType,
+      proposalData: new Uint8Array([1, 2, 3]),
+    }
+    expect(() => encode(proposalEncoder, proposal)).toThrow(UsageError)
   })
 })
