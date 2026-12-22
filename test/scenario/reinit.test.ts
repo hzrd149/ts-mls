@@ -1,5 +1,6 @@
 import { createGroup, joinGroup } from "../../src/clientState.js"
 import { joinGroupFromReinit, reinitCreateNewGroup, reinitGroup } from "../../src/resumption.js"
+import { pqCryptoProvider } from "../../src/crypto/implementation/default/pqProvider.js"
 import type { CryptoProvider } from "../../src/crypto/provider.js"
 import { defaultCapabilities } from "../../src/defaultCapabilities.js"
 import { Credential } from "../../src/credential.js"
@@ -23,6 +24,10 @@ import { contentTypes } from "../../src/contentType.js"
 import { unsafeTestingAuthenticationService } from "../../src/authenticationService.js"
 test.concurrent.each(Object.keys(ciphersuites))(`Reinit %s`, async (cs) => {
   await reinit(cs as CiphersuiteName)
+})
+
+test("Reinit from classical X25519 to the hybrid ML-DSA-44 suite", async () => {
+  await reinit("MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519", 0x0020, pqCryptoProvider)
 })
 
 test("Reinit into a custom suite by numeric ID", async () => {
